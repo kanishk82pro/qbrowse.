@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QBROWSE OS</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;font-family:"Segoe UI",Arial,sans-serif;
+ background:#080f20;color:white;overflow:hidden;user-select:none
+}
+button{font-family:inherit;cursor:pointer;border:0;color:white}
+
+#desktop{
+ position:fixed;inset:0;
+ background:linear-gradient(135deg,#07152f,#123c70 55%,#07152b);
+ overflow:hidden
+}
+#desktop:before{
+ content:"";position:absolute;width:650px;height:650px;
+ border-radius:50%;background:radial-gradient(circle,#248bff55,transparent 70%);
+ top:5%;right:8%;filter:blur(15px);pointer-events:none
+}
+#desktop:after{
+ content:"";position:absolute;width:500px;height:500px;
+ border-radius:50%;background:radial-gradient(circle,#36c5ff33,transparent 70%);
+ bottom:-220px;left:15%;pointer-events:none
+}
+
+/* BOOT SCREEN */
+.screen{
+ position:fixed;inset:0;z-index:9000;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ background:radial-gradient(circle,#142d58,#050914 70%);
+ text-align:center
+}
+.logo{
+ font-size:105px;font-weight:900;color:#2995ff;
+ text-shadow:0 0 20px #168bff,0 0 55px #087bff;
+ transform:skew(-8deg)
+}
+.brand{font-size:27px;letter-spacing:8px;font-weight:600}
+.tagline{margin-top:12px;color:#9ebde9;font-size:12px;letter-spacing:3px}
+.loader{
+ width:160px;height:4px;background:#26364c;
+ margin:45px auto 0;border-radius:10px;overflow:hidden;position:relative
+}
+.loader:after{
+ content:"";display:block;height:100%;width:40%;
+ background:#2995ff;animation:load 1.5s infinite
+}
+@keyframes load{from{transform:translateX(-100%)}to{transform:translateX(300%)}}
+@keyframes fadeIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
+.screen-content{animation:fadeIn .5s ease}
+
+/* LOGIN */
+#loginScreen{display:none}
+.login-card{
+ background:#ffffff12;border:1px solid #ffffff25;
+ padding:35px 45px;border-radius:20px;backdrop-filter:blur(20px)
+}
+.login-card .logo{font-size:65px}
+.login-card button{
+ background:#1688ed;padding:12px 28px;border-radius:9px;
+ margin-top:15px;font-size:14px
+}
+.login-card button:hover{background:#36a3ff}
+
+/* DESKTOP ICONS */
+.desktop-icons{
+ position:absolute;top:18px;left:18px;display:grid;
+ grid-template-columns:85px;gap:13px;z-index:2
+}
+.desk-icon{
+ width:80px;min-height:78px;text-align:center;padding:8px 3px;
+ border-radius:9px;cursor:pointer;font-size:12px;text-shadow:0 1px 4px #000
+}
+.desk-icon:hover{background:#ffffff22}
+.desk-icon .emoji{font-size:30px;display:block;margin-bottom:5px}
+
+/* TASKBAR */
+#taskbar{
+ position:absolute;bottom:0;left:0;right:0;height:62px;
+ background:#101a2ccc;backdrop-filter:blur(22px);
+ border-top:1px solid #ffffff20;display:flex;
+ align-items:center;justify-content:center;gap:12px;z-index:1000
+}
+.taskbtn{
+ color:white;background:#ffffff12;padding:10px 15px;
+ border-radius:12px;font-size:14px;transition:.2s
+}
+.taskbtn:hover{background:#ffffff2b;transform:translateY(-2px)}
+.start-logo{
+ font-size:27px;font-weight:900;color:#2995ff;
+ text-shadow:0 0 12px #168bff;line-height:15px
+}
+#clock{
+ position:absolute;right:20px;text-align:right;
+ font-size:12px;line-height:18px;color:#e4edff
+}
+
+/* MENUS */
+.menu{
+ display:none;position:absolute;bottom:72px;
+ background:#17243aee;backdrop-filter:blur(25px);
+ border:1px solid #ffffff25;border-radius:17px;
+ box-shadow:0 15px 50px #0008;z-index:2000;padding:18px
+}
+#startMenu{left:50%;transform:translateX(-50%);width:min(440px,94vw)}
+#addMenu{left:50%;transform:translateX(-50%);width:260px}
+#powerMenu{left:50%;transform:translateX(-50%);width:270px}
+.search{
+ width:100%;padding:12px;border-radius:9px;
+ border:1px solid #ffffff22;background:#ffffff12;
+ color:white;outline:none;margin-bottom:15px
+}
+.menuheading{font-size:14px;font-weight:600;margin:12px 0}
+.pinned{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pin{
+ padding:12px 5px;text-align:center;border-radius:10px;
+ background:#ffffff0b;cursor:pointer;font-size:12px
+}
+.pin:hover{background:#ffffff20}
+.pin span{display:block;font-size:25px;margin-bottom:5px}
+.ad{
+ margin-top:17px;padding:13px;border-radius:12px;
+ background:linear-gradient(120deg,#124e91,#247fca);
+ font-size:12px;line-height:1.5
+}
+.ad strong{font-size:14px}
+.menu-bottom{display:flex;justify-content:space-between;margin-top:17px}
+.menu-bottom button{
+ background:#ffffff15;color:white;padding:9px 12px;border-radius:8px
+}
+.add-choice,.power-choice{
+ display:flex;align-items:center;gap:12px;
+ padding:12px;border-radius:9px;cursor:pointer;font-size:13px
+}
+.add-choice:hover,.power-choice:hover{background:#ffffff20}
+.add-choice span,.power-choice span{font-size:21px;width:25px;text-align:center}
+.power-choice.shutdown:hover{background:#b92f4933}
+.power-choice.restart:hover{background:#278c5533}
+
+/* APP WINDOWS */
+.window{
+ position:absolute;top:100px;left:25%;width:520px;height:360px;
+ max-width:94vw;max-height:75vh;background:#17243af2;
+ border:1px solid #ffffff35;border-radius:13px;
+ box-shadow:0 20px 60px #0008;overflow:hidden;z-index:10;
+ animation:fadeIn .2s ease
+}
+.titlebar{
+ height:43px;background:#ffffff0b;display:flex;
+ align-items:center;justify-content:space-between;
+ padding-left:15px;cursor:move;font-size:13px
+}
+.close{
+ width:43px;height:43px;background:#d83d50;
+ color:white;font-size:20px;border-radius:0 12px 0 0
+}
+.close:hover{background:#ff263f}
+.winbody{height:calc(100% - 43px);padding:17px;overflow:auto;font-size:14px}
+.winbody input,.winbody textarea{
+ background:#ffffff12;color:white;border:1px solid #ffffff30;
+ border-radius:7px;padding:10px;outline:none
+}
+.winbody button{
+ background:#237bd1;color:white;padding:9px 13px;
+ border-radius:7px;margin:3px
+}
+.calc-display{width:100%;font-size:25px;text-align:right;margin-bottom:12px}
+.calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.calc-grid button{height:42px;font-size:16px}
+.file-item{
+ padding:12px;background:#ffffff0c;border-radius:8px;
+ margin:7px 0;cursor:pointer
+}
+.file-item:hover{background:#ffffff20}
+.browserbar{display:flex;gap:6px;margin-bottom:10px}
+.browserbar input{flex:1;min-width:0}
+.browserframe{
+ width:100%;height:calc(100% - 75px);
+ border:0;background:white;border-radius:8px
+}
+
+/* SLEEP / SHUTDOWN */
+#sleepScreen,#offScreen{display:none;z-index:8000;background:#050b19}
+#sleepScreen{cursor:pointer}
+.sleep-clock{font-size:65px;font-weight:300}
+.sleep-hint{color:#a7c4e8;margin-top:15px;font-size:13px}
+#offScreen button{
+ background:#1688ed;padding:12px 25px;border-radius:9px;margin-top:20px
+}
+#notification{
+ position:absolute;bottom:75px;right:20px;
+ background:#17243a;padding:13px 18px;border-radius:10px;
+ display:none;z-index:3000
+}
+
+@media(max-width:600px){
+ .window{left:3%!important;top:70px!important;width:94%!important;height:70vh!important}
+ #clock{right:8px;font-size:10px}
+ #taskbar{justify-content:flex-start;padding-left:10px}
+}
+</style>
+</head>
+
+<body>
+
+<!-- BOOT -->
+<div id="bootScreen" class="screen">
+ <div class="screen-content">
+  <div class="logo">Q</div>
+  <div class="brand">QBROWSE</div>
+  <div class="tagline">YOUR WORLD. YOUR DESKTOP.</div>
+  <div class="loader"></div>
+  <p style="margin-top:35px;color:#9ebde9;font-size:12px">
+   Starting QBROWSE OS...
+  </p>
+ </div>
+</div>
+
+<!-- LOGIN -->
+<div id="loginScreen" class="screen">
+ <div class="login-card">
+  <div class="logo">Q</div>
+  <div class="brand">QBROWSE</div>
+  <p style="color:#c3d8f5">Welcome back!</p>
+  <button onclick="signIn()">Sign In →</button>
+ </div>
+</div>
+
+<!-- DESKTOP -->
+<div id="desktop">
+ <div class="desktop-icons" id="desktopIcons"></div>
+</div>
+
+<!-- START MENU -->
+<div id="startMenu" class="menu">
+ <input class="search" placeholder="🔎 Search apps..." oninput="searchApps(this.value)">
+ <div class="menuheading">Pinned apps</div>
+ <div class="pinned" id="pinnedApps"></div>
+ <div class="ad">
+  <strong>✨ Discover something new!</strong><br>
+  Welcome to QBROWSE. Your digital world starts here.
+  <br><span style="opacity:.7">QBROWSE featured space</span>
+ </div>
+ <div class="menu-bottom">
+  <button onclick="openApp('settings');closeMenus()">⚙ Settings</button>
+  <button onclick="togglePower()">⏻ Power</button>
+ </div>
+</div>
+
+<!-- ADD APP MENU -->
+<div id="addMenu" class="menu">
+ <div class="menuheading">＋ Add an App</div>
+ <div id="addChoices"></div>
+</div>
+
+<!-- POWER MENU -->
+<div id="powerMenu" class="menu">
+ <div class="menuheading">⏻ Power options</div>
+ <div class="power-choice shutdown" onclick="shutdown()">
+  <span>⏻</span> Shut Down
+ </div>
+ <div class="power-choice" onclick="sleepPC()">
+  <span>🌙</span> Sleep
+ </div>
+ <div class="power-choice" onclick="signOut()">
+  <span>↪</span> Sign Out
+ </div>
+ <div class="power-choice restart" onclick="restartPC()">
+  <span>⟳</span> Restart
+ </div>
+</div>
+
+<!-- TASKBAR -->
+<div id="taskbar">
+ <button class="taskbtn" onclick="toggleStart()">
+  <span class="start-logo">Q</span>
+ </button>
+ <button class="taskbtn" onclick="toggleAdd()">＋ Add an App</button>
+ <div id="clock"></div>
+</div>
+
+<!-- SLEEP SCREEN -->
+<div id="sleepScreen" class="screen" onclick="wakePC()">
+ <div class="screen-content">
+  <div class="sleep-clock" id="sleepClock">00:00</div>
+  <div class="sleep-hint">🌙 QBROWSE is sleeping</div>
+  <div class="sleep-hint">Click anywhere to wake up</div>
+ </div>
+</div>
+
+<!-- SHUTDOWN SCREEN -->
+<div id="offScreen" class="screen">
+ <div class="screen-content">
+  <div class="logo">Q</div>
+  <div class="brand">QBROWSE</div>
+  <p style="color:#a7c4e8">Your PC is shut down.</p>
+  <button onclick="restartPC()">⏻ Turn On</button>
+ </div>
+</div>
+
+<div id="notification"></div>
+
+<script>
+const apps=[
+ {id:"pc",name:"Your PC",icon:"💻"},
+ {id:"files",name:"File Explorer",icon:"📁"},
+ {id:"notes",name:"Notepad",icon:"📝"},
+ {id:"calc",name:"Calculator",icon:"🧮"},
+ {id:"settings",name:"Settings",icon:"⚙️"},
+ {id:"browser",name:"QBROWSE Browser",icon:"🌐"}
+];
+
+let desktopApps=["pc","files","notes","calc","settings","browser"];
+let z=20;
+let sleeping=false;
+
+/* VISTA-INSPIRED STARTUP CHIME */
+let qbAudioContext=null;
+let qbAudioReady=false;
+let qbPendingStartupSound=true;
+
+function playStartupSound(){
+ try{
+  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+  if(!AudioContextClass)return;
+
+  if(!qbAudioContext)qbAudioContext=new AudioContextClass();
+
+  if(qbAudioContext.state==="suspended"){
+   qbAudioContext.resume();
+  }
+
+  const ctx=qbAudioContext;
+  const start=ctx.currentTime+0.08;
+
+  // Original gentle, magical startup melody.
+  const notes=[
+   {frequency:587.33,time:0,duration:0.9,volume:0.075},
+   {frequency:783.99,time:0.19,duration:1.0,volume:0.065},
+   {frequency:987.77,time:0.43,duration:1.15,volume:0.055},
+   {frequency:1174.66,time:0.72,duration:1.45,volume:0.045}
+  ];
+
+  notes.forEach(note=>{
+   const osc=ctx.createOscillator();
+   const gain=ctx.createGain();
+   const filter=ctx.createBiquadFilter();
+
+   osc.type="sine";
+   osc.frequency.setValueAtTime(note.frequency,start+note.time);
+
+   filter.type="lowpass";
+   filter.frequency.setValueAtTime(2600,start+note.time);
+
+   gain.gain.setValueAtTime(0.0001,start+note.time);
+   gain.gain.exponentialRampToValueAtTime(
+    note.volume,start+note.time+0.08
+   );
+   gain.gain.exponentialRampToValueAtTime(
+    0.0001,start+note.time+note.duration
+   );
+
+   osc.connect(filter);
+   filter.connect(gain);
+   gain.connect(ctx.destination);
+
+   osc.start(start+note.time);
+   osc.stop(start+note.time+note.duration+0.05);
+  });
+
+  // Soft bell-like finishing tone.
+  const bell=ctx.createOscillator();
+  const bellGain=ctx.createGain();
+
+  bell.type="triangle";
+  bell.frequency.setValueAtTime(1567.98,start+0.85);
+
+  bellGain.gain.setValueAtTime(0.0001,start+0.85);
+  bellGain.gain.exponentialRampToValueAtTime(0.018,start+0.95);
+  bellGain.gain.exponentialRampToValueAtTime(0.0001,start+2.0);
+
+  bell.connect(bellGain);
+  bellGain.connect(ctx.destination);
+
+  bell.start(start+0.85);
+  bell.stop(start+2.05);
+
+  qbPendingStartupSound=false;
+ }catch(error){
+  console.log("Startup sound unavailable:",error);
+ }
+}
+
+// Browsers require a user interaction before playing audio.
+// The first click unlocks sound; future restarts can play it automatically.
+document.addEventListener("pointerdown",function unlockAudio(){
+ qbAudioReady=true;
+
+ try{
+  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+
+  if(AudioContextClass){
+   if(!qbAudioContext)qbAudioContext=new AudioContextClass();
+   qbAudioContext.resume();
+
+   if(qbPendingStartupSound){
+    playStartupSound();
+   }
+  }
+ }catch(error){}
+},{once:true});
+
+function getApp(id){return apps.find(a=>a.id===id)}
+
+function renderDesktop(){
+ const area=document.getElementById("desktopIcons");
+ area.innerHTML="";
+
+ desktopApps.forEach(id=>{
+  const a=getApp(id);
+  if(!a)return;
+
+  const el=document.createElement("div");
+  el.className="desk-icon";
+  el.innerHTML=`<span class="emoji">${a.icon}</span>${a.name}`;
+  el.ondblclick=()=>openApp(id);
+  area.appendChild(el);
+ });
+
+ renderPinned();
+ renderAddChoices();
+}
+
+function renderPinned(){
+ document.getElementById("pinnedApps").innerHTML=apps.map(a=>
+ `<div class="pin" onclick="openApp('${a.id}');closeMenus()">
+ <span>${a.icon}</span>${a.name}</div>`
+ ).join("");
+}
+
+function renderAddChoices(){
+ const available=apps.filter(a=>!desktopApps.includes(a.id));
+
+ document.getElementById("addChoices").innerHTML=available.length?
+ available.map(a=>`
+ <div class="add-choice" onclick="addApp('${a.id}')">
+ <span>${a.icon}</span>${a.name}</div>`).join("")
+ :`<div style="padding:12px;color:#b8c9e1;font-size:13px">
+ All available apps are already on your desktop!</div>`;
+}
+
+function addApp(id){
+ if(!desktopApps.includes(id))desktopApps.push(id);
+ renderDesktop();
+ closeMenus();
+ notify(getApp(id).name+" added to desktop!");
+}
+
+function closeMenus(){
+ ["startMenu","addMenu","powerMenu"].forEach(id=>{
+  document.getElementById(id).style.display="none";
+ });
+}
+
+function toggleStart(){
+ const m=document.getElementById("startMenu");
+ const opening=m.style.display!=="block";
+ closeMenus();
+ m.style.display=opening?"block":"none";
+}
+
+function toggleAdd(){
+ const m=document.getElementById("addMenu");
+ const opening=m.style.display!=="block";
+ closeMenus();
+ m.style.display=opening?"block":"none";
+}
+
+function togglePower(){
+ const m=document.getElementById("powerMenu");
+ const opening=m.style.display!=="block";
+ closeMenus();
+ m.style.display=opening?"block":"none";
+}
+
+function searchApps(q){
+ document.querySelectorAll(".pin").forEach(p=>{
+  p.style.display=p.innerText.toLowerCase().includes(q.toLowerCase())?"block":"none";
+ });
+}
+
+function notify(msg){
+ const n=document.getElementById("notification");
+ n.innerText=msg;
+ n.style.display="block";
+ setTimeout(()=>n.style.display="none",2200);
+}
+
+/* POWER OPTIONS */
+
+function showBoot(){
+ closeMenus();
+
+ document.getElementById("sleepScreen").style.display="none";
+ document.getElementById("offScreen").style.display="none";
+ document.getElementById("loginScreen").style.display="none";
+ document.getElementById("desktop").style.display="block";
+ document.getElementById("taskbar").style.display="flex";
+ document.getElementById("bootScreen").style.display="flex";
+
+ document.querySelectorAll(".window").forEach(w=>w.remove());
+
+ qbPendingStartupSound=true;
+ if(qbAudioReady)playStartupSound();
+
+ setTimeout(()=>{
+  document.getElementById("bootScreen").style.display="none";
+  document.getElementById("desktop").style.display="block";
+  document.getElementById("taskbar").style.display="flex";
+ },2200);
+}
+
+function shutdown(){
+ closeMenus();
+ document.querySelectorAll(".window").forEach(w=>w.remove());
+ document.getElementById("desktop").style.display="none";
+ document.getElementById("taskbar").style.display="none";
+ document.getElementById("offScreen").style.display="flex";
+}
+
+function restartPC(){
+ sleeping=false;
+ showBoot();
+}
+
+function sleepPC(){
+ closeMenus();
+ sleeping=true;
+ document.getElementById("desktop").style.display="none";
+ document.getElementById("taskbar").style.display="none";
+ document.getElementById("sleepScreen").style.display="flex";
+ updateSleepClock();
+}
+
+function wakePC(){
+ if(!sleeping)return;
+ sleeping=false;
+ document.getElementById("sleepScreen").style.display="none";
+ document.getElementById("desktop").style.display="block";
+ document.getElementById("taskbar").style.display="flex";
+}
+
+function signOut(){
+ closeMenus();
+ document.querySelectorAll(".window").forEach(w=>w.remove());
+ document.getElementById("desktop").style.display="none";
+ document.getElementById("taskbar").style.display="none";
+ document.getElementById("loginScreen").style.display="flex";
+}
+
+function signIn(){
+ document.getElementById("loginScreen").style.display="none";
+ document.getElementById("desktop").style.display="block";
+ document.getElementById("taskbar").style.display="flex";
+ notify("Welcome to QBROWSE!");
+}
+
+function updateSleepClock(){
+ const now=new Date();
+ document.getElementById("sleepClock").innerText=
+ now.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",hour12:true});
+}
+
+/* APPS */
+
+function openApp(id){
+ closeMenus();
+ const a=getApp(id);
+ if(!a)return;
+
+ const win=document.createElement("div");
+ win.className="window";
+ win.style.zIndex=++z;
+
+ win.innerHTML=`
+ <div class="titlebar">
+  <span>${a.icon} &nbsp; ${a.name}</span>
+  <button class="close" onclick="this.closest('.window').remove()">×</button>
+ </div>
+ <div class="winbody">${appContent(id)}</div>`;
+
+ document.getElementById("desktop").appendChild(win);
+ makeDraggable(win);
+
+ if(id==="notes"){
+  const saved=localStorage.getItem("qbrowse-note");
+  if(saved!==null)win.querySelector("textarea").value=saved;
+ }
+}
+
+function appContent(id){
+
+ if(id==="pc")return `
+ <h2>💻 This PC</h2>
+ <p>Welcome to your QBROWSE computer.</p>
+ <div class="file-item">🖥️ Device: QBROWSE Virtual PC</div>
+ <div class="file-item">⚙️ System: QBROWSE OS</div>
+ <div class="file-item">🌐 Browser: QBROWSE Browser</div>
+ <div class="file-item">✨ Version: 2.1 Nostalgia Edition</div>`;
+
+ if(id==="files")return `
+ <h2>📁 File Explorer</h2>
+ <div class="file-item">📂 Desktop</div>
+ <div class="file-item">📂 Documents</div>
+ <div class="file-item">📂 Downloads</div>
+ <div class="file-item">🖼️ Pictures</div>
+ <p style="color:#a9bdd9">This is a simulated file explorer.</p>`;
+
+ if(id==="notes")return `
+ <h2>📝 Notepad</h2>
+ <textarea style="width:100%;height:190px;resize:vertical"
+ placeholder="Start typing..."></textarea>
+ <button onclick="saveNote(this)">Save note</button>`;
+
+ if(id==="calc")return `
+ <h2>🧮 Calculator</h2>
+ <input class="calc-display" value="0" readonly>
+ <div class="calc-grid">
+ ${["7","8","9","÷","4","5","6","×","1","2","3","−","0",".","C","+","="]
+ .map(x=>`<button onclick="calcPress(this,'${x}')">${x}</button>`).join("")}
+ </div>`;
+
+ if(id==="settings")return `
+ <h2>⚙️ Settings</h2>
+ <p>Personalise your QBROWSE desktop.</p>
+ <h3>Wallpaper</h3>
+ <button onclick="wallpaper(1)">Ocean Blue</button>
+ <button onclick="wallpaper(2)">Purple Night</button>
+ <button onclick="wallpaper(3)">Dark Space</button>
+ <h3>About</h3>
+ <p>QBROWSE OS • Cinematic Edition 2.1</p>`;
+
+ if(id==="browser")return `
+ <h2>🌐 QBROWSE Browser</h2>
+ <div class="browserbar">
+  <input placeholder="Enter a website or search..." value="https://example.com">
+  <button onclick="browse(this)">Go</button>
+  <button onclick="externalBrowse(this)">↗</button>
+ </div>
+ <iframe class="browserframe" src="https://example.com"
+ sandbox="allow-forms allow-scripts allow-same-origin allow-popups"></iframe>
+ <p style="font-size:11px;color:#a9bdd9">
+ Some websites block embedded browsing. Use ↗ to open them in a new tab.
+ </p>`;
+
+ return "";
+}
+
+function saveNote(btn){
+ const val=btn.parentElement.querySelector("textarea").value;
+ try{
+  localStorage.setItem("qbrowse-note",val);
+  notify("Note saved!");
+ }catch(e){notify("Could not save note");}
+}
+
+function calcPress(btn,x){
+ const win=btn.closest(".window");
+ const d=win.querySelector(".calc-display");
+
+ if(x==="C"){d.value="0";return}
+
+ if(x==="="){
+  try{
+   let exp=d.value.replaceAll("×","*")
+    .replaceAll("÷","/").replaceAll("−","-");
+
+   if(!/^[0-9+\-*/.() ]+$/.test(exp))throw 0;
+
+   let result=Function('"use strict";return ('+exp+')')();
+   d.value=Number.isFinite(result)?result:"Error";
+  }catch(e){d.value="Error"}
+  return;
+ }
+
+ d.value=d.value==="0"?x:d.value+x;
+}
+
+function wallpaper(n){
+ const backgrounds={
+  1:"linear-gradient(135deg,#07152f,#123c70 55%,#07152b)",
+  2:"linear-gradient(135deg,#170b39,#552a83,#111b45)",
+  3:"radial-gradient(circle at 70% 30%,#203d70,#080b18 65%)"
+ };
+
+ document.getElementById("desktop").style.background=backgrounds[n];
+ notify("Wallpaper changed!");
+}
+
+function browse(btn){
+ const win=btn.closest(".window");
+ const input=win.querySelector(".browserbar input");
+ const frame=win.querySelector("iframe");
+ let address=input.value.trim();
+
+ if(!address)return;
+
+ if(!address.includes(".")&&!address.startsWith("http")){
+  address="https://duckduckgo.com/?q="+encodeURIComponent(address);
+ }else if(!/^https?:\/\//i.test(address)){
+  address="https://"+address;
+ }
+
+ frame.src=address;
+ input.value=address;
+}
+
+function externalBrowse(btn){
+ const win=btn.closest(".window");
+ let address=win.querySelector(".browserbar input").value.trim();
+
+ if(!address)return;
+ if(!/^https?:\/\//i.test(address))address="https://"+address;
+
+ window.open(address,"_blank");
+}
+
+/* DRAGGABLE WINDOWS */
+
+function makeDraggable(win){
+ const bar=win.querySelector(".titlebar");
+ let dragging=false,ox=0,oy=0;
+
+ bar.addEventListener("pointerdown",e=>{
+  if(e.target.closest("button"))return;
+
+  dragging=true;
+  ox=e.clientX-win.offsetLeft;
+  oy=e.clientY-win.offsetTop;
+  win.style.zIndex=++z;
+  bar.setPointerCapture(e.pointerId);
+ });
+
+ bar.addEventListener("pointermove",e=>{
+  if(!dragging)return;
+
+  win.style.left=Math.max(0,Math.min(
+   innerWidth-win.offsetWidth,e.clientX-ox
+  ))+"px";
+
+  win.style.top=Math.max(0,Math.min(
+   innerHeight-win.offsetHeight-65,e.clientY-oy
+  ))+"px";
+ });
+
+ bar.addEventListener("pointerup",()=>dragging=false);
+ bar.addEventListener("pointercancel",()=>dragging=false);
+}
+
+/* CLOCK */
+
+function updateClock(){
+ const now=new Date();
+
+ document.getElementById("clock").innerHTML=
+ now.toLocaleTimeString([],{
+  hour:"2-digit",minute:"2-digit",hour12:true
+ })+
+ "<br>"+now.toLocaleDateString();
+}
+
+renderDesktop();
+updateClock();
+updateSleepClock();
+
+setInterval(updateClock,1000);
+setInterval(updateSleepClock,10000);
+
+/* CLOSE MENUS WHEN CLICKING OUTSIDE */
+document.addEventListener("click",e=>{
+ if(
+  !e.target.closest("#startMenu")&&
+  !e.target.closest("#addMenu")&&
+  !e.target.closest("#powerMenu")&&
+  !e.target.closest("#taskbar")
+ ){
+  closeMenus();
+ }
+});
+
+/* INITIAL BOOT */
+qbPendingStartupSound=true;
+
+setTimeout(()=>{
+ document.getElementById("bootScreen").style.display="none";
+},2600);
+
+</script>
+</body>
+</html>

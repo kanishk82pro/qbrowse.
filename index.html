@@ -1,0 +1,584 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Qbrowse OS | Official Website</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: #050914;
+  color: white;
+  overflow-x: hidden;
+}
+
+:root {
+  --blue: #168cff;
+  --light: #69bdff;
+  --panel: rgba(15,32,57,.75);
+}
+
+nav {
+  position: fixed;
+  top: 0;
+  width: 100%;
+  height: 76px;
+  padding: 0 7%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 100;
+  background: rgba(5,12,26,.78);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid #ffffff12;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.qlogo {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg,#4bb6ff,#0754d9);
+  font-size: 25px;
+  box-shadow: 0 0 25px #168cff66;
+}
+
+.logo span { color: var(--light); }
+
+nav .links {
+  display: flex;
+  gap: 27px;
+}
+
+nav a {
+  text-decoration: none;
+  color: #b8c8e0;
+  font-size: 14px;
+  transition: .3s;
+}
+
+nav a:hover { color: var(--light); }
+
+.menu {
+  display: none;
+  color: white;
+  font-size: 25px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.hero {
+  min-height: 100vh;
+  padding: 130px 20px 75px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 45%,#104c9b55,transparent 55%),
+    linear-gradient(145deg,#07152c,#030711);
+}
+
+.glow {
+  position: absolute;
+  width: 450px;
+  height: 450px;
+  background: #087bff;
+  filter: blur(180px);
+  opacity: .15;
+  animation: float 7s infinite alternate ease-in-out;
+}
+
+@keyframes float {
+  from { transform: translate(-100px,-50px); }
+  to { transform: translate(100px,60px); }
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  animation: enter 1.2s ease;
+}
+
+@keyframes enter {
+  from { opacity: 0; transform: translateY(35px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.hero-logo {
+  width: 110px;
+  height: 110px;
+  border-radius: 32px;
+  margin: auto auto 30px;
+  display: grid;
+  place-items: center;
+  font-size: 75px;
+  font-weight: 800;
+  background: linear-gradient(135deg,#55c2ff,#0754dc);
+  box-shadow: 0 0 65px #168cff77;
+  animation: hover 4s infinite ease-in-out;
+}
+
+@keyframes hover {
+  50% { transform: translateY(-12px); }
+}
+
+.hero h1 {
+  font-size: clamp(48px,8vw,88px);
+  letter-spacing: -3px;
+}
+
+.hero h1 span { color: var(--blue); }
+
+.creator {
+  color: #9ab6d8;
+  margin-top: 14px;
+  letter-spacing: 2px;
+}
+
+.hero p {
+  color: #b1c3dd;
+  font-size: 17px;
+  line-height: 1.8;
+  margin: 28px auto;
+  max-width: 600px;
+}
+
+.btn {
+  display: inline-block;
+  padding: 15px 28px;
+  border-radius: 10px;
+  text-decoration: none;
+  font-weight: 700;
+  margin: 7px;
+  transition: .3s;
+  cursor: pointer;
+}
+
+.primary {
+  background: linear-gradient(135deg,#36aaff,#0960df);
+  color: white;
+  box-shadow: 0 5px 30px #168cff44;
+}
+
+.secondary {
+  color: white;
+  border: 1px solid #52769d;
+  background: #ffffff08;
+}
+
+.btn:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 35px #168cff66;
+}
+
+.section {
+  padding: 100px 8%;
+  text-align: center;
+}
+
+.section h2 {
+  font-size: 38px;
+  margin-bottom: 16px;
+}
+
+.subtitle {
+  color: #91a8c9;
+  margin-bottom: 45px;
+  line-height: 1.7;
+}
+
+.about {
+  background: #081428;
+}
+
+.preview {
+  max-width: 900px;
+  margin: auto;
+  padding: 15px;
+  border-radius: 20px;
+  background: #10223c;
+  border: 1px solid #31527c;
+  box-shadow: 0 0 60px #168cff18;
+}
+
+.preview-top {
+  display: flex;
+  gap: 7px;
+  padding: 8px;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #4a91dc;
+}
+
+.desktop {
+  min-height: 340px;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background:
+    radial-gradient(circle at center,#2468b7,#0a1a38 75%);
+}
+
+.desktop h3 {
+  font-size: 38px;
+  letter-spacing: 5px;
+  color: #8dccff;
+}
+
+.desktop p {
+  margin-top: 15px;
+  color: #c4d9f3;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+  gap: 22px;
+}
+
+.card {
+  padding: 32px 26px;
+  border-radius: 18px;
+  background: linear-gradient(145deg,#112743,#091426);
+  border: 1px solid #243c5d;
+  text-align: left;
+  transition: .3s;
+}
+
+.card:hover {
+  transform: translateY(-9px);
+  border-color: var(--blue);
+  box-shadow: 0 10px 35px #168cff18;
+}
+
+.icon {
+  font-size: 36px;
+  margin-bottom: 20px;
+}
+
+.card h3 { margin-bottom: 13px; }
+
+.card p {
+  color: #a4b6d0;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.screens {
+  background: #081428;
+}
+
+.screen-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(230px,1fr));
+  gap: 20px;
+}
+
+.screen-card {
+  min-height: 170px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  gap: 12px;
+  background: linear-gradient(145deg,#12376b,#07142b);
+  border: 1px solid #2d5487;
+  border-radius: 16px;
+  color: #a9d7ff;
+  transition: .3s;
+}
+
+.screen-card:hover {
+  transform: scale(1.03);
+}
+
+.screen-card strong { color: white; }
+
+.cta {
+  padding: 110px 20px;
+  text-align: center;
+  background: radial-gradient(ellipse at center,#123e78,#050914 75%);
+}
+
+.cta h2 {
+  font-size: 43px;
+  margin-bottom: 18px;
+}
+
+.cta p {
+  color: #b0c3dd;
+  margin-bottom: 30px;
+}
+
+footer {
+  padding: 40px 20px;
+  text-align: center;
+  border-top: 1px solid #ffffff15;
+  color: #8095b2;
+  line-height: 2;
+}
+
+footer strong { color: #55aaff; }
+
+footer .logo {
+  justify-content: center;
+  color: white;
+  margin-bottom: 15px;
+}
+
+@media(max-width:700px) {
+  nav { padding: 0 5%; }
+  .menu { display: block; }
+  nav .links {
+    display: none;
+    position: absolute;
+    top: 76px;
+    left: 0;
+    width: 100%;
+    padding: 25px;
+    background: #08162c;
+    flex-direction: column;
+    text-align: center;
+  }
+  nav .links.show { display: flex; }
+  .section { padding: 75px 6%; }
+  .hero h1 { letter-spacing: -2px; }
+  .cta h2 { font-size: 34px; }
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+  <div class="logo">
+    <div class="qlogo">Q</div>
+    Q<span>BROWSE</span>
+  </div>
+
+  <button class="menu" onclick="toggleMenu()">☰</button>
+
+  <div class="links" id="links">
+    <a href="#home" onclick="closeMenu()">Home</a>
+    <a href="#about" onclick="closeMenu()">About</a>
+    <a href="#features" onclick="closeMenu()">Features</a>
+    <a href="#screenshots" onclick="closeMenu()">Screenshots</a>
+  </div>
+</nav>
+
+<section class="hero" id="home">
+  <div class="glow"></div>
+
+  <div class="hero-content">
+
+    <div class="hero-logo">Q</div>
+
+    <h1>Q<span>browse</span> OS</h1>
+
+    <div class="creator">
+      BY THESILENTGAMBLER82
+    </div>
+
+    <p>
+      Experience Qbrowse OS — a browser-based desktop
+      environment with a modern interface, built-in
+      applications and a unique desktop experience.
+    </p>
+
+    <a href="Qbrowse.html" class="btn primary">
+      Launch Qbrowse OS ↗
+    </a>
+
+    <a href="#about" class="btn secondary">
+      Explore Website
+    </a>
+
+  </div>
+</section>
+
+<section class="section about" id="about">
+
+  <h2>About Qbrowse OS</h2>
+
+  <p class="subtitle">
+    Discover the desktop experience created by TheSilentGambler82.
+  </p>
+
+  <div class="preview">
+
+    <div class="preview-top">
+      <div class="dot"></div>
+      <div class="dot"></div>
+      <div class="dot"></div>
+    </div>
+
+    <div class="desktop">
+      <h3>Q B R O W S E</h3>
+      <p>Qbrowse OS Desktop</p>
+      <p>Welcome to your workspace.</p>
+    </div>
+
+  </div>
+
+</section>
+
+<section class="section" id="features">
+
+  <h2>Features</h2>
+
+  <p class="subtitle">
+    Explore the features of Qbrowse OS.
+  </p>
+
+  <div class="cards">
+
+    <div class="card">
+      <div class="icon">🖥️</div>
+      <h3>Modern Desktop</h3>
+      <p>A desktop environment inspired by modern operating system design.</p>
+    </div>
+
+    <div class="card">
+      <div class="icon">🌐</div>
+      <h3>Built-in Browser</h3>
+      <p>Browse websites through the browser experience inside Qbrowse.</p>
+    </div>
+
+    <div class="card">
+      <div class="icon">🎨</div>
+      <h3>Custom Interface</h3>
+      <p>Unique visuals, animations and a blue-inspired interface.</p>
+    </div>
+
+    <div class="card">
+      <div class="icon">🔊</div>
+      <h3>System Sounds</h3>
+      <p>Sound effects for a more immersive desktop experience.</p>
+    </div>
+
+    <div class="card">
+      <div class="icon">📁</div>
+      <h3>Applications</h3>
+      <p>Access the applications included in the Qbrowse environment.</p>
+    </div>
+
+    <div class="card">
+      <div class="icon">✨</div>
+      <h3>Animations</h3>
+      <p>Smooth visual effects and transitions throughout the interface.</p>
+    </div>
+
+  </div>
+
+</section>
+
+<section class="section screens" id="screenshots">
+
+  <h2>Explore the Interface</h2>
+
+  <p class="subtitle">
+    A glimpse into the Qbrowse OS experience.
+  </p>
+
+  <div class="screen-grid">
+
+    <div class="screen-card">
+      <span style="font-size:45px">🖥️</span>
+      <strong>Desktop</strong>
+      <span>Main workspace</span>
+    </div>
+
+    <div class="screen-card">
+      <span style="font-size:45px">🌐</span>
+      <strong>Browser</strong>
+      <span>Web browsing experience</span>
+    </div>
+
+    <div class="screen-card">
+      <span style="font-size:45px">⚙️</span>
+      <strong>Applications</strong>
+      <span>Desktop tools</span>
+    </div>
+
+  </div>
+
+</section>
+
+<section class="cta">
+
+  <h2>Qbrowse OS</h2>
+
+  <p>
+    Explore the desktop experience.
+  </p>
+
+  <a href="Qbrowse.html" class="btn primary">
+    Launch Now ↗
+  </a>
+
+  <a href="Qbrowse.html" download class="btn secondary">
+    Download OS ↓
+  </a>
+
+</section>
+
+<footer>
+
+  <div class="logo">
+    <div class="qlogo">Q</div>
+    Q<span>BROWSE</span>
+  </div>
+
+  <p>Qbrowse OS — Official Website</p>
+
+  <p>Created by <strong>TheSilentGambler82</strong></p>
+
+  <p>© 2026 Qbrowse OS. All rights reserved.</p>
+
+  <p>Made with passion 💙</p>
+
+</footer>
+
+<script>
+function toggleMenu() {
+  document.getElementById("links").classList.toggle("show");
+}
+
+function closeMenu() {
+  document.getElementById("links").classList.remove("show");
+}
+</script>
+
+</body>
+</html>
